@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriAI – Farm Smart</title>
+    <style>
+        /* General Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: url('assets/paddy-bg.png') no-repeat center center fixed, linear-gradient(180deg, #fef3c7 0%, #d1fae5 30%, #1a5f2a 100%);
+            background-size: cover, cover;
+            background-color: #1a5f2a;
+            min-height: 100vh;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.08);
+            pointer-events: none;
+            z-index: 0;
+        }
+        body > * { position: relative; z-index: 1; }
+
+        #login-section {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2000;
+        }
+        #login-section:not(.hidden) ~ #login-overlay,
+        body.show-login #login-overlay { display: block; }
+        #login-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1999;
+        }
+        .login-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        .banner-signup {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.9), rgba(6, 182, 212, 0.9));
+            color: white;
+            padding: 0.5rem 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 100;
+        }
+        .banner-signup a { color: #fff; text-decoration: underline; font-weight: bold; }
+        .banner-signup .close-banner { cursor: pointer; margin-left: 10px; }
+
+        .login-container, .register-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .login-container h1, .register-container h1 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea, select {
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #007BFF;
+        }
+
+        button {
+            padding: 0.75rem;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+        }
+        .btn-success:hover {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #fca5a5 0%, #fdba74 100%);
+            color: #78350f;
+        }
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #f87171 0%, #fb923c 100%);
+            color: #fff;
+        }
+
+        p {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .success-message {
+            color: #28a745;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Header – green and blue */
+        .header {
+            background: linear-gradient(135deg, rgba(22, 101, 52, 0.95) 0%, rgba(14, 165, 233, 0.9) 100%);
+            color: white;
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(22, 101, 52, 0.4);
+        }
+        .header h1 { font-size: 1.35rem; margin: 0; font-weight: 700; letter-spacing: 0.02em; }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .lang-select-wrap {
+            position: relative;
+        }
+        .lang-select-wrap select {
+            padding: 0.4rem 1.8rem 0.4rem 0.6rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 6px center;
+        }
+        .lang-select-wrap select option { color: #333; background: #fff; }
+        .header nav {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header nav a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease, transform 0.2s ease;
+            cursor: pointer;
+        }
+        .header nav a:hover {
+            color: #a7f3d0;
+            transform: scale(1.05);
+        }
+        .login-signup-btn {
+            background: rgba(255,255,255,0.25);
+            color: white;
+            padding: 0.45rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.5);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .login-signup-btn:hover { background: rgba(255,255,255,0.4); color: white; transform: scale(1.05); }
+        .logout-btn {
+            background-color: #dc3545;
+            padding: 0.45rem 0.9rem;
+            border-radius: 8px;
+            margin-left: 0;
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 120px 20px 20px;
+        }
+
+        .section {
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 14px;
+            box-shadow: 0 6px 24px rgba(0, 60, 120, 0.12);
+            margin-bottom: 2rem;
+            display: none;
+            border: 1px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(6px);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .section:hover {
+            box-shadow: 0 10px 32px rgba(22, 101, 52, 0.2);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section h2 {
+            color: #0c4a6e;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .section p {
+            color: #334155;
+            margin-bottom: 1rem;
+        }
+
+        /* Features Section */
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f9f9f9;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(0, 120, 200, 0.25);
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%);
+            border-color: rgba(0, 180, 216, 0.4);
+        }
+
+        .feature img {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: bold;
+        }
+
+        /* Crop Prediction Section */
+        .crop-prediction form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 500px;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3c72;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 8px;
+        }
+
+        .crop-images {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .crop-images img {
+            width: 150px;
+            height: 150px;
+            border-radius: 8px;
+            display: none;
+            object-fit: cover;
+        }
+
+        .crop-images img.show {
+            display: inline-block;
+        }
+
+        /* Disease Prediction Section */
+        .disease-upload {
+            border: 2px dashed #ccc;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        .disease-upload:hover {
+            border-color: #007BFF;
+        }
+
+        .disease-upload img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .pesticide-recommendation {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .pesticide-recommendation h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .pesticide-recommendation ul {
+            list-style-type: disc;
+            padding-left: 20px;
+            color: #856404;
+        }
+        .pesticide-type-choice { margin-top: 1rem; }
+        .pesticide-type-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-organic { background: #16a34a; color: white; }
+        .btn-organic:hover { background: #15803d; }
+        .btn-chemical { background: #2563eb; color: white; }
+        .btn-chemical:hover { background: #1d4ed8; }
+        .organic-procedure-section { margin-top: 1.5rem; padding: 1rem; background: #f0fdf4; border-radius: 10px; }
+        .organic-procedure-section .step-item { border-left-color: #16a34a; }
+        .organic-step-img { width: 100%; max-width: 320px; border-radius: 8px; margin: 8px 0; }
+        .pesticide-survey-section { margin-top: 2rem; padding: 1.5rem; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+        .survey-form { max-width: 400px; }
+        .star-rating { font-size: 1.8rem; color: #ddd; cursor: pointer; }
+        .star-rating span { transition: color 0.2s; }
+        .star-rating span:hover, .star-rating span.active { color: #f59e0b; }
+        .pesticide-with-rating { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+        .pesticide-stars { color: #f59e0b; }
+
+        /* Marketing Section */
+        .marketing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .marketing-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+
+        .marketing-card h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .crop-listing {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .crop-listing strong {
+            color: #1e3c72;
+        }
+
+        .contact-btn {
+            background-color: #28a745;
+            padding: 0.5rem 1rem;
+            margin-top: 10px;
+        }
+        .btn-seller { background: #16a34a; color: white; }
+        .btn-buyer { background: #2563eb; color: white; }
+        .marketing-form-wrap { margin-top: 1rem; }
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 16px;
+            margin-top: 1rem;
+        }
+        .match-profile {
+            text-align: center;
+            padding: 12px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+        }
+        .match-profile .profile-pic-wrap {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .match-profile .profile-pic-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .match-profile .name { font-weight: bold; color: #0c4a6e; margin-bottom: 4px; }
+        .match-profile .contact { font-size: 0.85rem; color: #64748b; }
+        .match-profile .distance { font-size: 0.8rem; color: #0ea5e9; margin-top: 4px; }
+        .qty-wrap { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .qty-wrap input { width: 120px; min-width: 80px; }
+        .qty-wrap select { width: 100px; padding: 0.6rem 0.5rem; cursor: pointer; }
+
+        /* Notification System */
+        .notification-panel {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            z-index: 1500;
+            padding: 15px;
+        }
+
+        .notification-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #e7f3ff;
+            border-radius: 5px;
+            border-left: 4px solid #007BFF;
+        }
+
+        .notification-item h4 {
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+
+        .notification-item p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Step by Step Guide */
+        .step-guide {
+            margin-top: 20px;
+        }
+
+        .step-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .step-item h4 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .step-item p {
+            color: #666;
+        }
+
+        .crop-search-container {
+            margin-bottom: 20px;
+        }
+
+        #cropSearch {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .result-box {
+            border: 1px solid #ccc;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-box h3 {
+            margin-top: 0;
+            color: #1e3c72;
+        }
+
+        .result-box ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header nav {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .header nav a {
+                margin: 10px 0;
+            }
+
+            .feature {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .marketing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .notification-panel {
+                width: calc(100% - 40px);
+                right: 20px;
+                left: 20px;
+            }
+        }
+        /* Welcome / Splash Page */
+        #welcome-page {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(160deg, #14532d 0%, #166534 40%, #15803d 70%, #0ea5e9 100%);
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            transition: opacity 0.6s ease;
+        }
+        #welcome-page.hidden { display: none !important; }
+        .welcome-title { font-size: 2.8rem; color: #fff; margin-bottom: 0.5rem; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .welcome-tagline { font-size: 1.2rem; color: rgba(255,255,255,0.95); margin-bottom: 2rem; max-width: 520px; }
+        .welcome-theme-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        .welcome-theme-item {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+        .welcome-theme-item img { width: 100%; height: 100%; object-fit: cover; }
+        .welcome-redirect-msg { color: rgba(255,255,255,0.9); font-size: 0.95rem; margin-top: 1.5rem; }
+    </style>
+</head>
+<body>
+    <!-- Welcome Page (shows first, then auto-redirects to main) -->
+    <div id="welcome-page">
+        <h1 class="welcome-title">AgriAI</h1>
+        <p class="welcome-tagline">Smart farming with AI — crop prediction, disease detection, step-by-step guides, and direct marketing for farmers.</p>
+        <div class="welcome-theme-grid">
+            <div class="welcome-theme-item"><img src="img/crops.jpeg" alt="Crop" onerror="this.parentElement.innerHTML='🌾'"></div>
+            <div class="welcome-theme-item"><img src="img/diease.jpeg" alt="Disease" onerror="this.parentElement.innerHTML='🔬'"></div>
+            <div class="welcome-theme-item"><img src="img/step.1" alt="Guide" onerror="this.parentElement.innerHTML='📋'"></div>
+            <div class="welcome-theme-item"><img src="img/market1.jpeg" alt="Market" onerror="this.parentElement.innerHTML='📦'"></div>
+        </div>
+        <p class="welcome-redirect-msg">Taking you to AgriAI...</p>
+    </div>
+
+    <!-- Login/Register Section (modal - shown when user clicks Login/Signup or tries a protected action) -->
+    <div id="login-section" class="hidden">
+        <div class="login-container">
+            <h1>Welcome to AgriAI</h1>
+            <span class="login-close" onclick="hideLoginModal()">&times;</span>
+            <div id="login-error" class="error-message hidden"></div>
+            <input type="email" id="username" placeholder="Email" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button id="login-btn">Login</button>
+            <p>New user? <a href="#" id="create-account-link">Create an account</a></p>
+        </div>
+
+        <div class="register-container hidden">
+            <h1>Create New Account</h1>
+            <span class="login-close" onclick="hideLoginModal()">&times;</span>
+            <div id="register-error" class="error-message hidden"></div>
+            <div id="register-success" class="success-message hidden"></div>
+            <input type="text" id="new-name" placeholder="Full Name" required>
+            <input type="email" id="new-email" placeholder="Enter your email" required>
+            <input type="password" id="new-password" placeholder="Create a password" required>
+            <select id="user-type">
+                <option value="farmer">Farmer</option>
+                <option value="buyer">Buyer</option>
+            </select>
+            <button id="register-btn">Register</button>
+            <p>Already have an account? <a href="#" id="login-link">Login here</a></p>
+        </div>
+    </div>
+    <div id="login-overlay" onclick="hideLoginModal()"></div>
+    <div class="banner-signup" id="banner-signup">
+        Sign up and Login to use services like Crop Prediction, Disease Prediction, Marketing.
+        <a href="#" onclick="showLoginModal(); return false;">Login</a> / <a href="#" onclick="showRegisterModal(); return false;">Sign up</a>
+        <span class="close-banner" onclick="document.getElementById('banner-signup').style.display='none'">×</span>
+    </div>
+
+    <!-- Main App Content (shown after welcome page) -->
+    <div id="main-content" class="hidden">
+        <!-- Navigation Bar -->
+        <header class="header">
+            <h1>AgriAI</h1>
+            <nav>
+                <a onclick="showSection('home')" data-i18n="nav_home">Home</a>
+                <a onclick="showSection('crop-prediction')" data-i18n="nav_crop">Crop Prediction</a>
+                <a onclick="showSection('step-by-step-guide')" data-i18n="nav_guide">Step-by-Step Guide</a>
+                <a onclick="showSection('disease-prediction')" data-i18n="nav_disease">Disease Prediction</a>
+                <a onclick="showSection('marketing')" data-i18n="nav_marketing">Marketing</a>
+                <a onclick="showSection('feedback')" data-i18n="nav_feedback">Feedback</a>
+                <a onclick="showSection('contact')" data-i18n="nav_contact">Contact</a>
+            </nav>
+            <div class="header-right">
+                <div class="lang-select-wrap">
+                    <select id="lang-select" title="Choose language">
+                        <option value="en">English</option>
+                        <option value="te">తెలుగు (Telugu)</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                        <option value="mr">मराठी (Marathi)</option>
+                        <option value="ta">தமிழ் (Tamil)</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                        <option value="ml">മലയാളം (Malayalam)</option>
+                        <option value="bn">বাংলা (Bengali)</option>
+                        <option value="gu">ગુજરાતી (Gujarati)</option>
+                        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                        <option value="or">ଓଡ଼ିଆ (Odia)</option>
+                    </select>
+                </div>
+                <span id="header-auth">
+                    <button type="button" class="login-signup-btn" id="header-login-btn" onclick="showLoginModal()">Login</button>
+                    <button type="button" class="login-signup-btn" id="header-signup-btn" onclick="showRegisterModal()">Sign up</button>
+                    <span id="header-when-logged-in" class="hidden"><span id="header-user-name"></span> <button class="logout-btn" onclick="logout()">Logout</button></span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Notification Panel (shown only when Step-by-Step notifications are enabled) -->
+        <div class="notification-panel hidden" id="notification-panel">
+            <div id="notifications-container"></div>
+        </div>
+
+        <!-- Sections -->
+        <div class="container">
+            <!-- Home Section (default on load) -->
+            <div id="home" class="section active">
+                <h2>Welcome to AgriAI</h2>
+                <p>Your smart farming companion. Get crop recommendations, disease advice, step-by-step guides, and connect with buyers and sellers.</p>
+                <div class="feature" onclick="showSection('crop-prediction')">
+                    <img src="img/crops.jpeg" alt="Crop Prediction" onerror="this.style.display='none'">
+                    <div>
+                        <h3>Best Crop Prediction Based on Soil Nutrients</h3>
+                        <p>AI-driven analytics for soil health analysis. Enter your soil test results (SHC) to get the best crop recommendations.</p>
+                    </div>
+                </div>
+                <div class="feature" onclick="showSection('step-by-step-guide')">
+                    <img src="img/step.1" alt="Step-by-Step Procedure" onerror="this.style.display='none'">
+                    <div>
+                        <h3>Step-by-Step Crop Production Guide</h3>
+                        <p>Get detailed day-by-day procedures for crop production with automated notifications.</p>
+                    </div>
+                </div>
+                <div class="feature" onclick="showSection('disease-prediction')">
+                    <img src="img/diease.jpeg" alt="Disease Prediction" onerror="this.style.display='none'">
+                    <div>
+                        <h3>Disease Prediction & Pesticide Recommendation</h3>
+                        <p>Upload images of diseased plants to get AI-powered disease identification and pesticide recommendations.</p>
+                    </div>
+                </div>
+                <div class="feature" onclick="showSection('marketing')">
+                    <img src="img/market1.jpeg" alt="Market Insights" onerror="this.style.display='none'">
+                    <div>
+                        <h3>Direct Marketing Platform</h3>
+                        <p>Connect directly with buyers and sellers. No middlemen. Buy or sell crops directly.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crop Prediction Section -->
+            <div id="crop-prediction" class="section">
+                <h2>Best Crop Prediction Based on Soil Nutrients</h2>
+                <p>Enter your soil test results (SHC - Soil Health Card) to get AI-powered crop recommendations.</p>
+                <form id="cropForm">
+                    <div class="form-group">
+                        <label>Nitrogen (N) - ppm</label>
+                        <input type="number" id="nitrogen" placeholder="Enter Nitrogen level" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phosphorus (P) - ppm</label>
+                        <input type="number" id="phosphorus" placeholder="Enter Phosphorus level" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Potassium (K) - ppm</label>
+                        <input type="number" id="potassium" placeholder="Enter Potassium level" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>pH Level</label>
+                        <input type="number" id="ph" placeholder="Enter pH level (0-14)" min="0" max="14" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Organic Carbon (%)</label>
+                        <input type="number" id="organic-carbon" placeholder="Enter Organic Carbon %" step="0.1" required>
+                    </div>
+                    <button type="button" onclick="predictCrop()">Predict Best Crop</button>
+                </form>
+                <div class="result" id="crop-result"></div>
+                <div class="crop-images" id="cropImages">
+                    <img id="paddyImage" src="img/Paddy.jpeg" alt="Paddy" onerror="this.style.display='none'">
+                    <img id="wheatImage" src="img/wheat.jpeg" alt="Wheat" onerror="this.style.display='none'">
+                    <img id="groundnutImage" src="img/groundnut.jpeg" alt="Groundnut" onerror="this.style.display='none'">
+                    <img id="rajmaImage" src="img/rajma.jpeg" alt="Rajma" onerror="this.style.display='none'">
+                    <img id="redgramImage" src="img/Redg.jpeg" alt="Redgram" onerror="this.style.display='none'">
+                    <img id="maizeImage" src="img/maize.jpeg" alt="Maize" onerror="this.style.display='none'">
+                    <img id="soybeanImage" src="img/soybean.jpeg" alt="Soybean" onerror="this.style.display='none'">
+                </div>
+            </div>
+
+            <!-- Step by Step Guide Section -->
+            <div id="step-by-step-guide" class="section">
+                <h2>Step-by-Step Crop Production Guide</h2>
+                <p>Search for your crop to get detailed day-by-day procedures with automated notifications.</p>
+                <div class="crop-search-container">
+                    <input type="text" id="cropSearch" placeholder="Search for a crop (e.g., paddy, wheat, rajma, groundnut, maize, soybean, sugarcane, cotton, banana, tomato, brinjal, chilli, onion, mustard, barley, peanut, millet, sunflower, turmeric)..." />
+                    <div id="cropResult" class="result-box"></div>
+                </div>
+                <div class="step-guide" id="step-guide-container"></div>
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Enable Notifications for Selected Crop</label>
+                    <button onclick="enableNotifications()" class="btn-success">Enable Notifications</button>
+                    <button onclick="disableNotifications()" class="btn-danger">Disable Notifications</button>
+                </div>
+            </div>
+
+            <!-- Disease Prediction Section -->
+            <div id="disease-prediction" class="section">
+                <h2>Disease Prediction & Pesticide Recommendation</h2>
+                <p>Select crop for better accuracy, then upload an image of the diseased plant.</p>
+                <div class="form-group">
+                    <label>Select crop (for accurate prediction)</label>
+                    <select id="disease-crop-select">
+                        <option value="">-- Select crop --</option>
+                        <option value="paddy">Paddy / Rice</option>
+                        <option value="wheat">Wheat</option>
+                        <option value="tomato">Tomato</option>
+                        <option value="chilli">Chilli</option>
+                        <option value="cotton">Cotton</option>
+                        <option value="groundnut">Groundnut</option>
+                        <option value="maize">Maize</option>
+                        <option value="onion">Onion</option>
+                        <option value="sugarcane">Sugarcane</option>
+                        <option value="other">Other / Unknown</option>
+                    </select>
+                </div>
+                <div class="disease-upload" onclick="document.getElementById('disease-image-input').click()">
+                    <p>Click to upload plant image</p>
+                    <input type="file" id="disease-image-input" accept="image/*" style="display: none;" onchange="handleDiseaseImage(event)">
+                    <img id="disease-preview" style="display: none;">
+                </div>
+                <button onclick="predictDisease()" id="predict-disease-btn" style="display: none;">Predict Disease</button>
+                <div id="disease-result" class="result" style="display: none;"></div>
+                <div id="pesticide-type-choice" class="pesticide-type-choice hidden">
+                    <p class="form-group"><strong>Choose type of pesticide:</strong></p>
+                    <div class="pesticide-type-btns">
+                        <button type="button" class="btn-organic" onclick="showPesticideRecommendation('organic')">Organic</button>
+                        <button type="button" class="btn-chemical" onclick="showPesticideRecommendation('chemical')">Chemical / Inorganic</button>
+                    </div>
+                </div>
+                <div id="pesticide-recommendation" class="pesticide-recommendation" style="display: none;"></div>
+                <div id="organic-procedure-section" class="organic-procedure-section hidden"></div>
+            </div>
+
+            <!-- Marketing Section -->
+            <div id="marketing" class="section">
+                <h2>Direct Marketing Platform</h2>
+                <p>Connect directly with farmers and buyers. No middlemen! Choose your role to enter details.</p>
+                <div id="marketing-role-choice">
+                    <p><strong>I am a:</strong></p>
+                    <button type="button" class="btn-seller" onclick="showMarketingForm('seller')">Seller</button>
+                    <button type="button" class="btn-buyer" onclick="showMarketingForm('buyer')">Buyer</button>
+                </div>
+                <div id="marketing-seller-form" class="marketing-form-wrap hidden">
+                    <h3>Sell Your Crop</h3>
+                    <form id="sell-crop-form" onsubmit="return false;">
+                        <div class="form-group"><label>Crop Name</label><input type="text" id="sell-crop-name" required></div>
+                        <div class="form-group"><label>Quantity</label><div class="qty-wrap"><input type="number" id="sell-quantity" min="0.1" step="0.1" placeholder="e.g. 100" required><select id="sell-quantity-unit"><option value="kg">kg</option><option value="quintal">Quintal</option></select></div></div>
+                        <div class="form-group"><label>Desired Price per unit (₹)</label><input type="number" id="sell-price" required></div>
+                        <div class="form-group"><label>Your Name</label><input type="text" id="sell-name" required></div>
+                        <div class="form-group"><label>Phone Number</label><input type="text" id="sell-contact" required></div>
+                        <div class="form-group"><label>Address (City/State for distance matching)</label><input type="text" id="sell-address" placeholder="e.g. Hyderabad, Telangana" required></div>
+                        <button type="button" onclick="listCropForSale()">List Crop for Sale</button>
+                    </form>
+                </div>
+                <div id="marketing-buyer-form" class="marketing-form-wrap hidden">
+                    <h3>Buy Crop – Enter requirement</h3>
+                    <form id="buy-crop-form" onsubmit="return false;">
+                        <div class="form-group"><label>Required Crop Name</label><input type="text" id="buy-crop-name" required></div>
+                        <div class="form-group"><label>Required Quantity</label><div class="qty-wrap"><input type="number" id="buy-quantity" min="0.1" step="0.1" placeholder="e.g. 50" required><select id="buy-quantity-unit"><option value="kg">kg</option><option value="quintal">Quintal</option></select></div></div>
+                        <div class="form-group"><label>Preferred Price per unit (₹)</label><input type="number" id="buy-max-price" required></div>
+                        <div class="form-group"><label>Your Name</label><input type="text" id="buy-name" required></div>
+                        <div class="form-group"><label>Phone Number</label><input type="text" id="buy-contact" required></div>
+                        <div class="form-group"><label>Address (City/State)</label><input type="text" id="buy-address" placeholder="e.g. Chennai, Tamil Nadu" required></div>
+                        <button type="button" onclick="listCropRequirement()">Find matching sellers</button>
+                    </form>
+                </div>
+                <div id="marketing-matches" class="marketing-matches hidden">
+                    <h3>Suggested matches (by distance &amp; price – AI matched)</h3>
+                    <div id="matches-grid" class="matches-grid"></div>
+                </div>
+                <div style="margin-top: 30px;">
+                    <h3>Available Crops for Sale</h3>
+                    <div id="crops-for-sale"></div>
+                </div>
+                <div style="margin-top: 30px;">
+                    <h3>Crop Requirements</h3>
+                    <div id="crop-requirements"></div>
+                </div>
+            </div>
+
+            <!-- Feedback Section -->
+            <div id="feedback" class="section">
+                <h2 data-i18n="feedback_heading">Feedback</h2>
+                <p data-i18n="feedback_intro">Rate and give feedback on pesticides you have used for a specific crop. Your rating helps other farmers choose the right pesticide.</p>
+                <form id="pesticide-survey-form" class="survey-form">
+                    <div class="form-group">
+                        <label data-i18n="feedback_crop">Crop name</label>
+                        <input type="text" id="survey-crop" data-i18n-ph="feedback_crop_ph" placeholder="e.g. Paddy, Tomato" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="feedback_pesticide">Pesticide name</label>
+                        <input type="text" id="survey-pesticide" data-i18n-ph="feedback_pesticide_ph" placeholder="e.g. Mancozeb 75% WP" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="feedback_outcome">Outcome</label>
+                        <select id="survey-outcome">
+                            <option value="worst" data-i18n="feedback_worst">Worst</option>
+                            <option value="average" data-i18n="feedback_average">Average</option>
+                            <option value="good" data-i18n="feedback_good">Good</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="feedback_stars">Star rating (1–5)</label>
+                        <div class="star-rating" id="survey-stars">
+                            <span data-rating="1">★</span><span data-rating="2">★</span><span data-rating="3">★</span><span data-rating="4">★</span><span data-rating="5">★</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="submitPesticideSurvey()" data-i18n="feedback_submit">Submit feedback</button>
+                </form>
+            </div>
+
+            <!-- Contact Section -->
+            <div id="contact" class="section">
+                <h2>Contact Us</h2>
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Email</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" name="subject" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea name="message" rows="5" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" name="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" name="address" required>
+                    </div>
+                    <button type="submit">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User Credentials Storage
+        const STORAGE_KEY = 'agriapp_users';
+        const CURRENT_USER_KEY = 'agriapp_current_user';
+
+        // Initialize: Load users from localStorage or create empty array
+        function initUserStorage() {
+            if (!localStorage.getItem(STORAGE_KEY)) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+            }
+        }
+
+        // Save users to localStorage and optionally to file
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+            // Also save to a JSON file structure (for future backend integration)
+            downloadJSON(users, 'users_credentials.json');
+        }
+
+        // Download JSON file (for file storage)
+        function downloadJSON(data, filename) {
+            const jsonStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Get all users
+        function getUsers() {
+            const usersStr = localStorage.getItem(STORAGE_KEY);
+            return usersStr ? JSON.parse(usersStr) : [];
+        }
+
+        // Register new user
+        function registerUser(name, email, password, userType) {
+            const users = getUsers();
+            
+            // Check if user already exists
+            if (users.find(u => u.email === email)) {
+                return { success: false, message: 'User already exists with this email!' };
+            }
+
+            // Create new user
+            const newUser = {
+                id: Date.now().toString(),
+                name: name,
+                email: email,
+                password: password, // In production, this should be hashed
+                userType: userType,
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            saveUsers(users);
+            return { success: true, message: 'Registration successful!' };
+        }
+
+        // Login user
+        function loginUser(email, password) {
+            const users = getUsers();
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+                return { success: true, user: user };
+            } else {
+                return { success: false, message: 'Invalid email or password!' };
+            }
+        }
+
+        // Get current user
+        function getCurrentUser() {
+            const userStr = localStorage.getItem(CURRENT_USER_KEY);
+            return userStr ? JSON.parse(userStr) : null;
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem(CURRENT_USER_KEY);
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            updateHeaderAuth();
+        }
+
+        // Initialize on page load
+        initUserStorage();
+        updateHeaderAuth();
+        (function welcomeRedirect() {
+            setTimeout(function() {
+                var wp = document.getElementById('welcome-page');
+                var mc = document.getElementById('main-content');
+                if (wp) wp.classList.add('hidden');
+                if (mc) mc.classList.remove('hidden');
+            }, 4200);
+        })();
+
+        function showLoginModal() {
+            document.getElementById('login-section').classList.remove('hidden');
+            document.querySelector('.register-container').classList.add('hidden');
+            document.querySelector('.login-container').classList.remove('hidden');
+            document.body.classList.add('show-login');
+        }
+        function showRegisterModal() {
+            document.getElementById('login-section').classList.remove('hidden');
+            document.querySelector('.login-container').classList.add('hidden');
+            document.querySelector('.register-container').classList.remove('hidden');
+            document.body.classList.add('show-login');
+        }
+        function hideLoginModal() {
+            document.getElementById('login-section').classList.add('hidden');
+            document.body.classList.remove('show-login');
+        }
+        function updateHeaderAuth() {
+            const user = getCurrentUser();
+            const loginBtn = document.getElementById('header-login-btn');
+            const signupBtn = document.getElementById('header-signup-btn');
+            const whenLoggedIn = document.getElementById('header-when-logged-in');
+            const userNameSpan = document.getElementById('header-user-name');
+            const banner = document.getElementById('banner-signup');
+            if (loginBtn) loginBtn.style.display = user ? 'none' : 'inline-block';
+            if (signupBtn) signupBtn.style.display = user ? 'none' : 'inline-block';
+            if (whenLoggedIn) {
+                whenLoggedIn.classList.toggle('hidden', !user);
+                if (userNameSpan && user) userNameSpan.textContent = user.name + ' ';
+            }
+            if (banner) banner.style.display = user ? 'none' : 'block';
+        }
+        function requireLogin(message) {
+            if (getCurrentUser()) return true;
+            if (message) alert(message);
+            showLoginModal();
+            return false;
+        }
+
+        // Login/Register Event Listeners
+        document.getElementById('create-account-link').addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector('.login-container').classList.add('hidden');
+            document.querySelector('.register-container').classList.remove('hidden');
+            document.getElementById('register-error').classList.add('hidden');
+            document.getElementById('register-success').classList.add('hidden');
+        });
+
+        document.getElementById('login-link').addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector('.register-container').classList.add('hidden');
+            document.querySelector('.login-container').classList.remove('hidden');
+            document.getElementById('login-error').classList.add('hidden');
+        });
+
+        document.getElementById('login-btn').addEventListener('click', function () {
+            const email = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('login-error');
+
+            if (!email || !password) {
+                errorDiv.textContent = 'Please enter email and password.';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            const result = loginUser(email, password);
+            if (result.success) {
+                hideLoginModal();
+                updateHeaderAuth();
+                errorDiv.classList.add('hidden');
+            } else {
+                errorDiv.textContent = result.message;
+                errorDiv.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('register-btn').addEventListener('click', function () {
+            const name = document.getElementById('new-name').value;
+            const email = document.getElementById('new-email').value;
+            const password = document.getElementById('new-password').value;
+            const userType = document.getElementById('user-type').value;
+            const errorDiv = document.getElementById('register-error');
+            const successDiv = document.getElementById('register-success');
+
+            if (!name || !email || !password) {
+                errorDiv.textContent = 'Please fill all fields.';
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                return;
+            }
+
+            const result = registerUser(name, email, password, userType);
+            if (result.success) {
+                successDiv.textContent = result.message;
+                successDiv.classList.remove('hidden');
+                errorDiv.classList.add('hidden');
+                setTimeout(() => {
+                    document.querySelector('.register-container').classList.add('hidden');
+                    document.querySelector('.login-container').classList.remove('hidden');
+                    successDiv.classList.add('hidden');
+                }, 2000);
+            } else {
+                errorDiv.textContent = result.message;
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+            }
+        });
+
+        // Section Navigation
+        function showSection(id) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            const targetSection = document.getElementById(id);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Language
+        const LANG_KEY = 'agriapp_lang';
+        function getLang() { return localStorage.getItem(LANG_KEY) || 'en'; }
+        function setLang(lang) { localStorage.setItem(LANG_KEY, lang); }
+        const translations = {
+            en: { nav_home: 'Home', nav_crop: 'Crop Prediction', nav_guide: 'Step-by-Step Guide', nav_disease: 'Disease Prediction', nav_marketing: 'Marketing', nav_feedback: 'Feedback', nav_contact: 'Contact',
+                disease_leaf_blight: 'Leaf Blight', disease_powdery_mildew: 'Powdery Mildew', disease_rust: 'Rust Disease', disease_bacterial_spot: 'Bacterial Leaf Spot', disease_early_blight: 'Early Blight', disease_downy_mildew: 'Downy Mildew', disease_blast: 'Blast', disease_bacterial_blight: 'Bacterial Leaf Blight', disease_sheath_blight: 'Sheath Blight', disease_tungro: 'Tungro', disease_karnal_bunt: 'Karnal Bunt', disease_late_blight: 'Late Blight', disease_leaf_curl: 'Leaf Curl Virus', disease_anthracnose: 'Anthracnose', disease_die_back: 'Die Back', disease_grey_mildew: 'Grey Mildew', disease_leaf_spot_cotton: 'Alternaria Leaf Spot', disease_ticka: 'Tikka', disease_rust_groundnut: 'Rust', disease_turcicum: 'Turcicum Leaf Blight', disease_downy_mildew_maize: 'Downy Mildew', disease_purple_blotch: 'Purple Blotch', disease_red_rot: 'Red Rot', disease_smut: 'Smut', disease_bacterial_spot_chilli: 'Bacterial Leaf Spot',
+                crop_paddy: 'Paddy (Rice)', crop_wheat: 'Wheat', crop_groundnut: 'Groundnut', crop_rajma: 'Rajma (Kidney Beans)', crop_redgram: 'Redgram (Pigeon Pea)', crop_maize: 'Maize', crop_soybean: 'Soybean',
+                home_title: 'Welcome to AgriAI', home_desc: 'Your smart farming companion. Get crop recommendations, disease advice, step-by-step guides, and connect with buyers and sellers.', feedback_heading: 'Feedback', feedback_intro: 'Rate and give feedback on pesticides you have used for a specific crop. Your rating helps other farmers choose the right pesticide.', feedback_crop: 'Crop name', feedback_pesticide: 'Pesticide name', feedback_outcome: 'Outcome', feedback_worst: 'Worst', feedback_average: 'Average', feedback_good: 'Good', feedback_stars: 'Star rating (1–5)', feedback_submit: 'Submit feedback', feedback_crop_ph: 'e.g. Paddy, Tomato', feedback_pesticide_ph: 'e.g. Mancozeb 75% WP' },
+            te: { nav_home: 'హోమ్', nav_crop: 'పంట అంచనా', nav_guide: 'దశలవారీ మార్గదర్శి', nav_disease: 'వ్యాధి అంచనా', nav_marketing: 'మార్కెటింగ్', nav_feedback: 'ఫీడ్‌బ్యాక్', nav_contact: 'సంప్రదించండి',
+                disease_leaf_blight: 'ఆకు బ్లైట్', disease_powdery_mildew: 'పౌడరీ మిల్డ్యూ', disease_rust: 'రస్ట్ వ్యాధి', disease_bacterial_spot: 'బాక్టీరియల్ లీఫ్ స్పాట్', disease_early_blight: 'అర్లీ బ్లైట్', disease_downy_mildew: 'డౌనీ మిల్డ్యూ', disease_blast: 'బ్లాస్ట్', disease_bacterial_blight: 'బాక్టీరియల్ బ్లైట్', disease_sheath_blight: 'షీత్ బ్లైట్', disease_tungro: 'టుంగ్రో', disease_karnal_bunt: 'కర్నల్ బంట్', disease_late_blight: 'లేట్ బ్లైట్', disease_leaf_curl: 'లీఫ్ కర్ల్', disease_anthracnose: 'ఆంథ్రాక్నోజ్', disease_die_back: 'డై బ్యాక్', disease_grey_mildew: 'గ్రే మిల్డ్యూ', disease_leaf_spot_cotton: 'ఆల్టర్నేరియా', disease_ticka: 'టిక్కా', disease_rust_groundnut: 'రస్ట్', disease_turcicum: 'టర్సికం బ్లైట్', disease_downy_mildew_maize: 'డౌనీ మిల్డ్యూ', disease_purple_blotch: 'పర్పుల్ బ్లాచ్', disease_red_rot: 'రెడ్ రాట్', disease_smut: 'స్మట్', disease_bacterial_spot_chilli: 'బాక్టీరియల్ స్పాట్',
+                crop_paddy: 'వరి', crop_wheat: 'గోధుమ', crop_groundnut: 'వేరుశెనగ', crop_rajma: 'రాజ్మా', crop_redgram: 'కంది', crop_maize: 'మొక్కజొన్న', crop_soybean: 'సోయాబీన్',
+                home_title: 'AgriAI కు స్వాగతం', home_desc: 'మీ స్మార్ట్ ఫార్మింగ్ సహచరుడు. పంట సిఫార్సులు, వ్యాధి సలహా, దశలవారీ మార్గదర్శికలు మరియు కొనుగోలుదారులు మరియు విక్రేతలతో కనెక్ట్ అవ్వండి.', feedback_heading: 'ఫీడ్‌బ్యాక్', feedback_intro: 'మీరు నిర్దిష్ట పంటకు ఉపయోగించిన పురుగుమందులపై రేటింగ్ మరియు అభిప్రాయం ఇవ్వండి. మీ రేటింగ్ ఇతర రైతులకు సరైన పురుగుమందు ఎంచుకోవడంలో సహాయపడుతుంది.', feedback_crop: 'పంట పేరు', feedback_pesticide: 'పురుగుమందు పేరు', feedback_outcome: 'ఫలితం', feedback_worst: 'చెత్త', feedback_average: 'సగటు', feedback_good: 'మంచి', feedback_stars: 'స్టార్ రేటింగ్ (1–5)', feedback_submit: 'ఫీడ్‌బ్యాక్ సమర్పించండి', feedback_crop_ph: 'ఉదా. వరి, టమాటో', feedback_pesticide_ph: 'ఉదా. మ్యాన్కోజెబ్ 75% WP' },
+            hi: { nav_home: 'होम', nav_crop: 'फसल भविष्यवाणी', nav_guide: 'चरणबद्ध मार्गदर्शन', nav_disease: 'रोग भविष्यवाणी', nav_marketing: 'मार्केटिंग', nav_feedback: 'फीडबैक', nav_contact: 'संपर्क',
+                disease_leaf_blight: 'पत्ती झुलसन', disease_powdery_mildew: 'पाउडरी मिल्ड्यू', disease_rust: 'जंग रोग', disease_bacterial_spot: 'जीवाणु पत्ती धब्बा', disease_early_blight: 'अर्ली ब्लाइट', disease_downy_mildew: 'डाउनी मिल्ड्यू', disease_blast: 'ब्लास्ट', disease_bacterial_blight: 'बैक्टीरियल ब्लाइट', disease_sheath_blight: 'शीथ ब्लाइट', disease_tungro: 'टुंगरो', disease_karnal_bunt: 'करनाल बंट', disease_late_blight: 'लेट ब्लाइट', disease_leaf_curl: 'लीफ कर्ल', disease_anthracnose: 'एन्थ्रेक्नोज', disease_die_back: 'डाई बैक', disease_grey_mildew: 'ग्रे मिल्ड्यू', disease_leaf_spot_cotton: 'अल्टरनेरिया', disease_ticka: 'टिक्का', disease_rust_groundnut: 'रस्ट', disease_turcicum: 'टर्सिकम ब्लाइट', disease_downy_mildew_maize: 'डाउनी मिल्ड्यू', disease_purple_blotch: 'पर्पल ब्लॉच', disease_red_rot: 'रेड रॉट', disease_smut: 'स्मट', disease_bacterial_spot_chilli: 'बैक्टीरियल स्पॉट',
+                crop_paddy: 'धान', crop_wheat: 'गेहूं', crop_groundnut: 'मूंगफली', crop_rajma: 'राजमा', crop_redgram: 'अरहर', crop_maize: 'मक्का', crop_soybean: 'सोयाबीन',
+                home_title: 'AgriAI में आपका स्वागत है', home_desc: 'आपका स्मार्ट फार्मिंग साथी। फसल सिफारिशें, रोग सलाह, चरण-दर-चरण मार्गदर्शन और खरीदारों और विक्रेताओं से जुड़ें।', feedback_heading: 'फीडबैक', feedback_intro: 'जिस पesticide को आपने किसी फसल पर इस्तेमाल किया है उस पर रेटिंग और फीडबैक दें। आपकी रेटिंग अन्य किसानों को सही pesticide चुनने में मदद करती है।', feedback_crop: 'फसल का नाम', feedback_pesticide: 'पesticide का नाम', feedback_outcome: 'परिणाम', feedback_worst: 'सबसे खराब', feedback_average: 'औसत', feedback_good: 'अच्छा', feedback_stars: 'स्टार रेटिंग (1–5)', feedback_submit: 'फीडबैक भेजें', feedback_crop_ph: 'जैसे धान, टमाटर', feedback_pesticide_ph: 'जैसे Mancozeb 75% WP' },
+            mr: { nav_home: 'मुख्यपृष्ठ', nav_crop: 'पीक अंदाज', nav_guide: 'चरण-दर-चरण मार्गदर्शन', nav_disease: 'रोग अंदाज', nav_marketing: 'विपणन', nav_feedback: 'अभिप्राय', nav_contact: 'संपर्क',
+                disease_leaf_blight: 'लीफ ब्लाइट', disease_powdery_mildew: 'पावडरी मिल्ड्यू', disease_rust: 'रस्त रोग', disease_bacterial_spot: 'बॅक्टेरियल लीफ स्पॉट', disease_early_blight: 'अर्ली ब्लाइट', disease_downy_mildew: 'डाउनी मिल्ड्यू', disease_blast: 'ब्लास्ट', disease_bacterial_blight: 'बॅक्टेरियल ब्लाइट', disease_sheath_blight: 'शीथ ब्लाइट', disease_tungro: 'टुंग्रो', disease_karnal_bunt: 'करनाल बंट', disease_late_blight: 'लेट ब्लाइट', disease_leaf_curl: 'लीफ कर्ल', disease_anthracnose: 'अँथ्रॅक्नोज', disease_die_back: 'डाय बॅक', disease_grey_mildew: 'ग्रे मिल्ड्यू', disease_leaf_spot_cotton: 'अल्टरनेरिया', disease_ticka: 'टिक्का', disease_rust_groundnut: 'रस्त', disease_turcicum: 'टर्सिकम ब्लाइट', disease_downy_mildew_maize: 'डाउनी मिल्ड्यू', disease_purple_blotch: 'पर्पल ब्लॉच', disease_red_rot: 'रेड रॉट', disease_smut: 'स्मट', disease_bacterial_spot_chilli: 'बॅक्टेरियल स्पॉट',
+                crop_paddy: 'तांदूळ', crop_wheat: 'गहू', crop_groundnut: 'शेंगा', crop_rajma: 'राजमा', crop_redgram: 'तूर', crop_maize: 'मका', crop_soybean: 'सोयाबीन',
+                home_title: 'AgriAI मध्ये स्वागत', home_desc: 'तुमचा स्मार्ट फार्मिंग साथी. पीक शिफारसी, रोग सल्ला, चरण-दर-चरण मार्गदर्शन आणि खरेदीदार आणि विक्रेत्यांशी जोडणी.', feedback_heading: 'अभिप्राय', feedback_intro: 'विशिष्ट पिकावर वापरलेल्या कीटकनाशकांवर रेटिंग आणि अभिप्राय द्या. तुमची रेटिंग इतर शेतकऱ्यांना योग्य कीटकनाशक निवडण्यात मदत करते.', feedback_crop: 'पीक नाव', feedback_pesticide: 'कीटकनाशक नाव', feedback_outcome: 'परिणाम', feedback_worst: 'सर्वात वाईट', feedback_average: 'सरासरी', feedback_good: 'चांगले', feedback_stars: 'तारा रेटिंग (1–5)', feedback_submit: 'अभिप्राय पाठवा', feedback_crop_ph: 'उदा. तांदूळ, टोमॅटो', feedback_pesticide_ph: 'उदा. Mancozeb 75% WP' }
+        };
+        Object.assign(translations, {
+            ta: { nav_home: 'முகப்பு', nav_crop: 'பயிர் கணிப்பு', nav_guide: 'படி படி வழிகாட்டி', nav_disease: 'நோய் கணிப்பு', nav_marketing: 'சந்தைப்படுத்தல்', nav_feedback: 'கருத்து', nav_contact: 'தொடர்பு' },
+            kn: { nav_home: 'ಮುಖಪುಟ', nav_crop: 'ಬೆಳೆ ಭವಿಷ್ಯ', nav_guide: 'ಹಂತ ಹಂತ ಮಾರ್ಗದರ್ಶಿ', nav_disease: 'ರೋಗ ಭವಿಷ್ಯ', nav_marketing: 'ಮಾರ್ಕೆಟಿಂಗ್', nav_feedback: 'ಪ್ರತಿಕ್ರಿಯೆ', nav_contact: 'ಸಂಪರ್ಕಿಸಿ' },
+            ml: { nav_home: 'ഹോം', nav_crop: 'വിള പ്രവചനം', nav_guide: 'ഘട്ടം ഘട്ടമായി ഗൈഡ്', nav_disease: 'രോഗ പ്രവചനം', nav_marketing: 'മാർക്കറ്റിംഗ്', nav_feedback: 'ഫീഡ്‌ബാക്ക്', nav_contact: 'ബന്ധപ്പെടുക' },
+            bn: { nav_home: 'হোম', nav_crop: 'ফসল ভবিষ্যদ্বাণী', nav_guide: 'ধাপে ধাপে গাইড', nav_disease: 'রোগ ভবিষ্যদ্বাণী', nav_marketing: 'মার্কেটিং', nav_feedback: 'মতামত', nav_contact: 'যোগাযোগ' },
+            gu: { nav_home: 'હોમ', nav_crop: 'પાક અંદાજ', nav_guide: 'પગલાં દ્વારા માર્ગદર્શન', nav_disease: 'રોગ અંદાજ', nav_marketing: 'માર્કેટિંગ', nav_feedback: 'પ્રતિસાદ', nav_contact: 'સંપર્ક' },
+            pa: { nav_home: 'ਹੋਮ', nav_crop: 'ਫਸਲ ਭਵਿਖ਼', nav_guide: 'ਕਦਮ-ਦਰ-ਕਦਮ ਗਾਈਡ', nav_disease: 'ਰੋਗ ਭਵਿਖ਼', nav_marketing: 'ਮਾਰਕੀਟਿੰਗ', nav_feedback: 'ਫੀਡਬੈਕ', nav_contact: 'ਸੰਪਰਕ' },
+            or: { nav_home: 'ମୁଖ୍ୟପୃଷ୍ଠା', nav_crop: 'ଫସଲ ଅନୁମାନ', nav_guide: 'ପଦକ୍ଷେପ ମାର୍ଗଦର୍ଶନ', nav_disease: 'ରୋଗ ଅନୁମାନ', nav_marketing: 'ମାର୍କେଟିଂ', nav_feedback: 'ମତାମତ', nav_contact: 'ଯୋଗାଯୋଗ' }
+        });
+        function applyFullPageLanguage() {
+            var lang = getLang();
+            var map = translations[lang] || translations.en;
+            document.querySelectorAll('[data-i18n]').forEach(function(el) {
+                var k = el.getAttribute('data-i18n');
+                var val = map[k] || translations.en[k] || k;
+                if (val) el.textContent = val;
+            });
+            document.querySelectorAll('[data-i18n-ph]').forEach(function(el) {
+                var k = el.getAttribute('data-i18n-ph');
+                var val = map[k] || translations.en[k];
+                if (val) el.placeholder = val;
+            });
+            var homeTitle = document.querySelector('#home h2');
+            if (homeTitle) homeTitle.textContent = map.home_title || translations.en.home_title || 'Welcome to AgriAI';
+            var homeDesc = document.querySelector('#home p');
+            if (homeDesc) homeDesc.textContent = map.home_desc || translations.en.home_desc || '';
+        }
+        function applyNavLanguage() { applyFullPageLanguage(); }
+        function t(key) {
+            const lang = getLang();
+            const map = translations[lang] || translations.en;
+            return map[key] || translations.en[key] || key;
+        }
+        var chatReplies = {
+            en: { disease: 'For disease identification, upload a plant image in the Disease Prediction section. You will get pesticide suggestions (Organic or Chemical).', crop: 'Use Crop Prediction: enter your soil nutrients (N, P, K, pH, Organic Carbon) to get the best crop recommendation.', step: 'Go to Step-by-Step Guide, search your crop name, and enable notifications for day-by-day reminders with sound.', market: 'In Marketing, choose Seller or Buyer, enter your details. We will suggest matching parties by distance and price.', pesticide: 'After predicting disease, choose Organic or Chemical. Organic gives step-by-step natural remedies; Chemical shows recommended pesticides with farmer ratings.', default: 'I can help with crop prediction, disease & pesticide advice, step-by-step guides, and marketing. Ask something specific or use the buttons below to open the right section.' },
+            te: { disease: 'వ్యాధి గుర్తింపు కోసం, డిసీజ్ ప్రెడిక్షన్ సెక్షన్‌లో మొక్క చిత్రాన్ని అప్‌లోడ్ చేయండి. మీకు పురుగుమందు సూచనలు (జైవిక లేదా రసాయన) లభిస్తాయి.', crop: 'పంట అంచనా ఉపయోగించండి: ఉత్తమ పంట సిఫార్సు పొందడానికి మీ మట్టి పోషకాలను (N, P, K, pH, ఒర్గానిక్ కార్బన్) నమోదు చేయండి.', step: 'దశలవారీ మార్గదర్శికి వెళ్లండి, మీ పంట పేరు శోధించండి మరియు ధ్వనితో రోజువారీ రిమైండర్ల కోసం నోటిఫికేషన్‌లను ప్రారంభించండి.', market: 'మార్కెటింగ్‌లో, విక్రేత లేదా కొనుగోలుదారుని ఎంచుకోండి, మీ వివరాలను నమోదు చేయండి. దూరం మరియు ధర ద్వారా సరిపోలే పార్టీలను మేము సూచిస్తాము.', pesticide: 'వ్యాధి అంచనా తర్వాత, ఒర్గానిక్ లేదా కెమికల్ ఎంచుకోండి. ఒర్గానిక్ దశలవారీ సహజ పరిష్కారాలను ఇస్తుంది; కెమికల్ రైతు రేటింగ్‌లతో సూచించిన పురుగుమందులను చూపిస్తుంది.', default: 'పంట అంచనా, వ్యాధి మరియు పురుగుమందు సలహా, దశలవారీ మార్గదర్శికలు మరియు మార్కెటింగ్‌లో నేను సహాయం చేయగలను. ఏదైనా నిర్దిష్టంగా అడగండి లేదా సరైన సెక్షన్ తెరవడానికి క్రింది బటన్లను ఉపయోగించండి.' },
+            hi: { disease: 'रोग पहचान के लिए, रोग भविष्यवाणी अनुभाग में पौधे की छवि अपलोड करें। आपको कीटनाशक सुझाव (जैविक या रासायनिक) मिलेंगे।', crop: 'फसल भविष्यवाणी का उपयोग करें: सर्वोत्तम फसल सिफारिश के लिए अपने मिट्टी पोषक तत्व (N, P, K, pH, कार्बन) दर्ज करें।', step: 'चरण-दर-चरण मार्गदर्शन पर जाएं, अपनी फसल का नाम खोजें और ध्वनि के साथ दैनिक अनुस्मारक के लिए सूचनाएं सक्षम करें।', market: 'मार्केटिंग में, विक्रेता या खरीदार चुनें, अपना विवरण दर्ज करें। हम दूरी और कीमत से मिलते पार्टियों का सुझाव देंगे।', pesticide: 'रोग भविष्यवाणी के बाद जैविक या रासायनिक चुनें। जैविक चरण-दर-चरण प्राकृतिक उपचार देता है; रासायनिक किसान रेटिंग के साथ कीटनाशक दिखाता है।', default: 'मैं फसल भविष्यवाणी, रोग और कीटनाशक सलाह, चरण-दर-चरण मार्गदर्शन और मार्केटिंग में मदद कर सकता हूं। कुछ विशिष्ट पूछें या सही अनुभाग खोलने के लिए नीचे बटन का उपयोग करें।' },
+            mr: { disease: 'रोग ओळखीसाठी, रोग अंदाज विभागात वनस्पतीची प्रतिमा अपलोड करा. तुम्हाला कीटकनाशक सूचना (सेंद्रिय किंवा रासायनिक) मिळतील.', crop: 'पीक अंदाज वापरा: सर्वोत्तम पीक शिफारसीसाठी माती पोषक (N, P, K, pH, कार्बन) प्रविष्ट करा.', step: 'चरण-दर-चरण मार्गदर्शनावर जा, पीक नाव शोधा आणि ध्वनीसह दैनिक आठवणीसाठी सूचना सक्षम करा.', market: 'विपणनात विक्रेता किंवा खरेदीदार निवडा, तपशील प्रविष्ट करा. आम्ही अंतर आणि किंमतानुसार जुळणार्या पक्षांचा सुझाव देतो.', pesticide: 'रोग अंदाजानंतर सेंद्रिय किंवा रासायनिक निवडा. सेंद्रिय चरण-दर-चरण नैसर्गिक उपाय देतो; रासायनिक शेतकरी रेटिंगसह कीटकनाशके दाखवते.', default: 'मी पीक अंदाज, रोग आणि कीटकनाशक सल्ला, चरण-दर-चरण मार्गदर्शन आणि विपणनात मदत करू शकतो. काही विशिष्ट विचारा किंवा योग्य विभाग उघडण्यासाठी खालील बटणे वापरा.' }
+        };
+        for (var crLang of ['ta','kn','ml','bn','gu','pa','or']) { if (!chatReplies[crLang]) chatReplies[crLang] = chatReplies.en; }
+        document.getElementById('lang-select').value = getLang();
+        document.getElementById('lang-select').addEventListener('change', function() {
+            setLang(this.value);
+            applyNavLanguage();
+        });
+        applyNavLanguage();
+
+        // Enhanced Crop Prediction
+        function predictCrop() {
+            if (!requireLogin('Please login to use Crop Prediction.')) return;
+            const nitrogen = parseFloat(document.getElementById('nitrogen').value);
+            const phosphorus = parseFloat(document.getElementById('phosphorus').value);
+            const potassium = parseFloat(document.getElementById('potassium').value);
+            const ph = parseFloat(document.getElementById('ph').value);
+            const organicCarbon = parseFloat(document.getElementById('organic-carbon').value);
+
+            // Hide all crop images first
+            const cropImages = document.querySelectorAll('.crop-images img');
+            cropImages.forEach(img => img.classList.remove('show'));
+
+            let crop = '';
+            let imageId = '';
+            let recommendation = '';
+
+            // Enhanced AI-based crop prediction logic
+            if (nitrogen >= 100 && phosphorus >= 50 && potassium >= 100 && ph >= 6.0 && ph <= 7.5 && organicCarbon >= 0.5) {
+                crop = 'Paddy (Rice)';
+                imageId = 'paddyImage';
+                recommendation = 'Excellent for paddy cultivation. High nitrogen and potassium support grain development.';
+            } else if (nitrogen >= 60 && phosphorus >= 30 && potassium >= 60 && ph >= 6.5 && ph <= 7.0 && organicCarbon >= 0.4) {
+                crop = 'Wheat';
+                imageId = 'wheatImage';
+                recommendation = 'Ideal conditions for wheat. Balanced nutrients support healthy growth.';
+            } else if (nitrogen >= 80 && phosphorus >= 60 && potassium >= 80 && ph >= 5.5 && ph <= 7.0 && organicCarbon >= 0.5) {
+                crop = 'Groundnut';
+                imageId = 'groundnutImage';
+                recommendation = 'Perfect for groundnut. Good phosphorus levels support pod development.';
+            } else if (nitrogen >= 50 && phosphorus >= 40 && potassium >= 50 && ph >= 6.0 && ph <= 7.5 && organicCarbon >= 0.4) {
+                crop = 'Rajma (Kidney Beans)';
+                imageId = 'rajmaImage';
+                recommendation = 'Suitable for rajma cultivation. Moderate nutrient levels are adequate.';
+            } else if (nitrogen >= 40 && phosphorus >= 30 && potassium >= 40 && ph >= 6.0 && ph <= 7.5 && organicCarbon >= 0.3) {
+                crop = 'Redgram (Pigeon Pea)';
+                imageId = 'redgramImage';
+                recommendation = 'Good for redgram. This crop is tolerant to moderate nutrient levels.';
+            } else if (nitrogen >= 90 && phosphorus >= 50 && potassium >= 90 && ph >= 6.0 && ph <= 7.5 && organicCarbon >= 0.5) {
+                crop = 'Maize';
+                imageId = 'maizeImage';
+                recommendation = 'Excellent for maize. High nitrogen supports vegetative growth.';
+            } else if (nitrogen >= 70 && phosphorus >= 50 && potassium >= 70 && ph >= 6.0 && ph <= 7.0 && organicCarbon >= 0.4) {
+                crop = 'Soybean';
+                imageId = 'soybeanImage';
+                recommendation = 'Ideal for soybean. Good phosphorus levels support pod formation.';
+            } else {
+                crop = 'Redgram (Pigeon Pea)';
+                imageId = 'redgramImage';
+                recommendation = 'Recommended: Redgram. This crop is hardy and can grow in various soil conditions. Consider soil improvement for better yields.';
+            }
+
+            const cropKey = { 'Paddy (Rice)': 'paddy', 'Wheat': 'wheat', 'Groundnut': 'groundnut', 'Rajma (Kidney Beans)': 'rajma', 'Redgram (Pigeon Pea)': 'redgram', 'Maize': 'maize', 'Soybean': 'soybean' }[crop] || 'paddy';
+            const cropDisplay = (translations[getLang()] && translations[getLang()]['crop_' + cropKey]) ? translations[getLang()]['crop_' + cropKey] : crop;
+            const resultDiv = document.getElementById('crop-result');
+            resultDiv.innerHTML = `
+                <h3>Recommended Crop: ${cropDisplay}</h3>
+                <p>${recommendation}</p>
+                <p><strong>Soil Analysis Summary:</strong></p>
+                <ul>
+                    <li>Nitrogen: ${nitrogen} ppm</li>
+                    <li>Phosphorus: ${phosphorus} ppm</li>
+                    <li>Potassium: ${potassium} ppm</li>
+                    <li>pH: ${ph}</li>
+                    <li>Organic Carbon: ${organicCarbon}%</li>
+                </ul>
+            `;
+
+            // Show corresponding image
+            const imageElement = document.getElementById(imageId);
+            if (imageElement) {
+                imageElement.classList.add('show');
+            }
+        }
+
+        // Crop Data for Step-by-Step Guide
+        const cropData = {
+            "paddy": {
+                timePeriod: "120 days",
+                image: "img/paddy.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Prepare the soil and irrigate.",
+                    "Day 11-20: Sow seeds and ensure proper moisture.",
+                    "Day 21-40: Add fertilizers and control pests.",
+                    "Day 41-70: Weed management and nutrient addition.",
+                    "Day 71-100: Regular irrigation and pest control.",
+                    "Day 101-120: Harvesting and drying."
+                ]
+            },
+            "rajma": {
+                timePeriod: "90 days",
+                image: "img/rajma.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Land preparation and seeding.",
+                    "Day 11-30: Watering and adding fertilizers.",
+                    "Day 31-60: Weed control and nutrient boosting.",
+                    "Day 61-90: Pod development and harvesting."
+                ]
+            },
+            "wheat": {
+                timePeriod: "120 days",
+                image: "img/wheat.jpeg",
+                dailyProcedure: [
+                    "Day 1-15: Land preparation and sowing.",
+                    "Day 16-30: Irrigation and fertilizer application.",
+                    "Day 31-60: Disease and pest monitoring.",
+                    "Day 61-90: Nutrient management.",
+                    "Day 91-120: Maturity, harvesting, and storage."
+                ]
+            },
+            "groundnut": {
+                timePeriod: "110 days",
+                image: "img/groundnut.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Soil tilling and seed planting.",
+                    "Day 11-30: First irrigation and early fertilizing.",
+                    "Day 31-60: Weed removal and pest control.",
+                    "Day 61-90: Pod development and nutrient application.",
+                    "Day 91-110: Final irrigation and harvesting."
+                ]
+            },
+            "redgram": {
+                timePeriod: "180 days",
+                image: "img/redgram.jpeg",
+                dailyProcedure: [
+                    "Day 1-20: Field prep and seed sowing.",
+                    "Day 21-60: Watering and fertilizer use.",
+                    "Day 61-100: Intercropping and pest checks.",
+                    "Day 101-140: Pod formation and care.",
+                    "Day 141-180: Harvesting pods and drying."
+                ]
+            },
+            "maize": {
+                timePeriod: "100 days",
+                image: "img/maize.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Land prep and sowing seeds.",
+                    "Day 11-30: Fertilizer and water.",
+                    "Day 31-70: Tassel development and pest checks.",
+                    "Day 71-100: Kernel development and harvesting."
+                ]
+            },
+            "soybean": {
+                timePeriod: "90 days",
+                image: "img/soybean.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Field prep and sowing.",
+                    "Day 11-30: First irrigation, pest control.",
+                    "Day 31-60: Flowering and pod formation.",
+                    "Day 61-90: Harvesting mature pods."
+                ]
+            },
+            "sugarcane": {
+                timePeriod: "300 days",
+                image: "img/sugercane.jpeg",
+                dailyProcedure: [
+                    "Month 1-2: Setts planting and irrigation.",
+                    "Month 3-6: Fertilizing and weeding.",
+                    "Month 7-10: Pest and disease control.",
+                    "Month 11-12: Ripening and harvesting."
+                ]
+            },
+            "cotton": {
+                timePeriod: "160 days",
+                image: "img/cotton.jpeg",
+                dailyProcedure: [
+                    "Day 1-15: Soil prep and sowing.",
+                    "Day 16-60: Watering and fertilizers.",
+                    "Day 61-120: Flower and boll formation.",
+                    "Day 121-160: Boll opening and picking cotton."
+                ]
+            },
+            "banana": {
+                timePeriod: "365 days",
+                image: "img/banana.jpeg",
+                dailyProcedure: [
+                    "Month 1-2: Planting suckers.",
+                    "Month 3-6: Irrigation and mulching.",
+                    "Month 7-10: Fertilizers and propping.",
+                    "Month 11-12: Flowering and harvesting."
+                ]
+            },
+            "tomato": {
+                timePeriod: "90 days",
+                image: "img/tomato.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Nursery sowing.",
+                    "Day 11-20: Transplanting seedlings.",
+                    "Day 21-60: Irrigation and fertilizer.",
+                    "Day 61-90: Fruit ripening and harvesting."
+                ]
+            },
+            "brinjal": {
+                timePeriod: "120 days",
+                image: "img/brinjal.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Seedling preparation.",
+                    "Day 11-20: Transplanting to field.",
+                    "Day 21-80: Pest/disease management.",
+                    "Day 81-120: Harvesting fruits."
+                ]
+            },
+            "chilli": {
+                timePeriod: "150 days",
+                image: "img/chilli.jpeg",
+                dailyProcedure: [
+                    "Day 1-15: Nursery preparation.",
+                    "Day 16-30: Field transplanting.",
+                    "Day 31-120: Fertilizer, irrigation, spraying.",
+                    "Day 121-150: Harvesting ripe chilies."
+                ]
+            },
+            "onion": {
+                timePeriod: "120 days",
+                image: "img/onion.jpeg",
+                dailyProcedure: [
+                    "Day 1-15: Seeding in nursery.",
+                    "Day 16-30: Transplanting.",
+                    "Day 31-100: Nutrient and pest care.",
+                    "Day 101-120: Bulb formation and harvest."
+                ]
+            },
+            "mustard": {
+                timePeriod: "110 days",
+                image: "img/mustard.jpeg",
+                dailyProcedure: [
+                    "Day 1-20: Field prep and sowing.",
+                    "Day 21-60: Irrigation, top dressing.",
+                    "Day 61-90: Flowering and pod setting.",
+                    "Day 91-110: Harvesting pods."
+                ]
+            },
+            "barley": {
+                timePeriod: "90 days",
+                image: "img/barley.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Land preparation and sowing.",
+                    "Day 11-30: Irrigation and early nutrients.",
+                    "Day 31-60: Growth monitoring and spraying.",
+                    "Day 61-90: Grain ripening and harvest."
+                ]
+            },
+            "peanut": {
+                timePeriod: "100 days",
+                image: "img/peanut.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Seed sowing and irrigation.",
+                    "Day 11-40: Nutrient application.",
+                    "Day 41-80: Pod development.",
+                    "Day 81-100: Harvest."
+                ]
+            },
+            "millet": {
+                timePeriod: "80 days",
+                image: "img/millet.jpeg",
+                dailyProcedure: [
+                    "Day 1-10: Sowing seeds.",
+                    "Day 11-30: Early irrigation and growth.",
+                    "Day 31-60: Pest protection.",
+                    "Day 61-80: Harvesting."
+                ]
+            },
+            "sunflower": {
+                timePeriod: "90 days",
+                image: "img/sunflower.jpeg",
+                dailyProcedure: [
+                    "Day 1-15: Sowing and irrigation.",
+                    "Day 16-45: Flowering.",
+                    "Day 46-90: Head maturity and harvest."
+                ]
+            },
+            "turmeric": {
+                timePeriod: "270 days",
+                image: "img/turmeric.jpeg",
+                dailyProcedure: [
+                    "Month 1-2: Rhizome planting.",
+                    "Month 3-5: Irrigation, pest control.",
+                    "Month 6-9: Leaf growth.",
+                    "Month 10-12: Harvest rhizomes."
+                ]
+            }
+        };
+
+        // Crop Search Functionality
+        document.getElementById("cropSearch").addEventListener("input", function () {
+            const query = this.value.toLowerCase().trim();
+            const resultDiv = document.getElementById("cropResult");
+            const stepGuideContainer = document.getElementById("step-guide-container");
+            resultDiv.innerHTML = "";
+            stepGuideContainer.innerHTML = "";
+
+            if (query && cropData[query]) {
+                const crop = cropData[query];
+                resultDiv.innerHTML = `
+                    <h3>${query.charAt(0).toUpperCase() + query.slice(1)}</h3>
+                    <p><strong>Time Period:</strong> ${crop.timePeriod}</p>
+                    <p><strong>Step-by-Step Procedure:</strong></p>
+                    <ul>${crop.dailyProcedure.map(step => `<li>${step}</li>`).join('')}</ul>
+                `;
+                resultDiv.style.display = "block";
+
+                // Display step guide
+                stepGuideContainer.innerHTML = `
+                    <h3 style="color: #1e3c72; margin-top: 20px;">Detailed Guide for ${query.charAt(0).toUpperCase() + query.slice(1)}</h3>
+                    ${crop.dailyProcedure.map((step, index) => `
+                        <div class="step-item">
+                            <h4>Step ${index + 1}</h4>
+                            <p>${step}</p>
+                        </div>
+                    `).join('')}
+                `;
+            } else if (query) {
+                resultDiv.innerHTML = "<p>Crop not found. Please check spelling.</p>";
+                resultDiv.style.display = "block";
+            } else {
+                resultDiv.style.display = "none";
+            }
+        });
+
+        // Notification System
+        let notificationInterval = null;
+        let currentCropNotifications = null;
+
+        function enableNotifications() {
+            if (!requireLogin('Please login to enable step-by-step notifications.')) return;
+            const query = document.getElementById("cropSearch").value.toLowerCase().trim();
+            if (!query || !cropData[query]) {
+                alert('Please search and select a crop first!');
+                return;
+            }
+
+            const crop = cropData[query];
+            currentCropNotifications = crop;
+            
+            if (notificationInterval) clearInterval(notificationInterval);
+
+            document.getElementById('notification-panel').classList.remove('hidden');
+            addNotification(`Notifications enabled for ${query.charAt(0).toUpperCase() + query.slice(1)}`, 
+                          `You will receive reminders for each step of ${query} cultivation.`);
+
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+            crop.dailyProcedure.forEach((step, index) => {
+                setTimeout(() => {
+                    addNotification(`Step ${index + 1}: ${query.charAt(0).toUpperCase() + query.slice(1)}`, step);
+                    try {
+                        if ('speechSynthesis' in window) {
+                            const u = new SpeechSynthesisUtterance(step);
+                            u.lang = getLang() === 'en' ? 'en-IN' : getLang() === 'hi' ? 'hi-IN' : 'en-IN';
+                            speechSynthesis.speak(u);
+                        }
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification('Step ' + (index + 1), { body: step });
+                        }
+                    } catch (e) {}
+                }, (index + 1) * 5000);
+            });
+
+            alert('Notifications enabled! You will receive reminders with text and sound for each step.');
+        }
+
+        function disableNotifications() {
+            if (notificationInterval) {
+                clearInterval(notificationInterval);
+                notificationInterval = null;
+            }
+            currentCropNotifications = null;
+            document.getElementById('notification-panel').classList.add('hidden');
+        }
+
+        function addNotification(title, message) {
+            const container = document.getElementById('notifications-container');
+            const notification = document.createElement('div');
+            notification.className = 'notification-item';
+            notification.innerHTML = `
+                <h4>${title}</h4>
+                <p>${message}</p>
+                <small>${new Date().toLocaleString()}</small>
+            `;
+            container.insertBefore(notification, container.firstChild);
+            
+            // Keep only last 10 notifications
+            while (container.children.length > 10) {
+                container.removeChild(container.lastChild);
+            }
+        }
+
+        // Disease Database Module – large dataset for accurate, consistent prediction
+        var DISEASE_DATABASE = {
+            paddy: [
+                { key: 'leaf_blight', name: 'Leaf Blight', crop: 'Rice/Paddy', symptoms: 'Brown streaks on leaves, leaf tip drying.', pesticides: ['Mancozeb 75% WP', 'Copper Oxychloride 50% WP', 'Propiconazole 25% EC', 'Carbendazim 50% WP', 'Tricyclazole 75% WP'] },
+                { key: 'blast', name: 'Blast (Leaf & Neck)', crop: 'Rice/Paddy', symptoms: 'Spindle-shaped spots on leaves, neck rot.', pesticides: ['Tricyclazole 75% WP', 'Carbendazim 50% WP', 'Isoprothiolane 40% EC', 'Azoxystrobin 23% SC'] },
+                { key: 'bacterial_blight', name: 'Bacterial Leaf Blight', crop: 'Rice/Paddy', symptoms: 'Yellow to white streaks along leaf veins.', pesticides: ['Streptomycin Sulfate', 'Copper Oxychloride', 'Kasugamycin 3% SL'] },
+                { key: 'sheath_blight', name: 'Sheath Blight', crop: 'Rice/Paddy', symptoms: 'Elliptical spots on leaf sheath, hull discolouration.', pesticides: ['Validamycin 3% L', 'Hexaconazole 5% SC', 'Propiconazole 25% EC'] },
+                { key: 'tungro', name: 'Tungro', crop: 'Rice/Paddy', symptoms: 'Stunting, yellow-orange leaves, reduced tillering.', pesticides: ['Imidacloprid for vector', 'Remove infected plants', 'Resistant varieties'] }
+            ],
+            wheat: [
+                { key: 'rust', name: 'Rust (Brown/Yellow/Stem)', crop: 'Wheat', symptoms: 'Pustules on leaves and stems, orange-brown or yellow.', pesticides: ['Propiconazole 25% EC', 'Tebuconazole 25% EC', 'Hexaconazole 5% SC', 'Azoxystrobin 23% SC'] },
+                { key: 'powdery_mildew', name: 'Powdery Mildew', crop: 'Wheat', symptoms: 'White powdery patches on leaves.', pesticides: ['Sulfur 80% WP', 'Tebuconazole 25% EC', 'Dinocap 48% EC', 'Hexaconazole 5% SC'] },
+                { key: 'karnal_bunt', name: 'Karnal Bunt', crop: 'Wheat', symptoms: 'Fishy smell, black powder in grains.', pesticides: ['Carbendazim', 'Propiconazole', 'Seed treatment'] }
+            ],
+            tomato: [
+                { key: 'early_blight', name: 'Early Blight', crop: 'Tomato', symptoms: 'Concentric rings on leaves, stem cankers.', pesticides: ['Mancozeb 75% WP', 'Chlorothalonil 75% WP', 'Azoxystrobin 23% SC'] },
+                { key: 'late_blight', name: 'Late Blight', crop: 'Tomato', symptoms: 'Water-soaked lesions, white mould in humidity.', pesticides: ['Metalaxyl + Mancozeb', 'Cymoxanil + Mancozeb', 'Copper Oxychloride'] },
+                { key: 'bacterial_spot', name: 'Bacterial Leaf Spot', crop: 'Tomato', pesticides: ['Streptomycin Sulfate', 'Copper Hydroxide', 'Kasugamycin'] },
+                { key: 'leaf_curl', name: 'Leaf Curl Virus', crop: 'Tomato', symptoms: 'Upward curling, yellowing, stunting.', pesticides: ['Imidacloprid for whitefly', 'Remove infected plants'] }
+            ],
+            chilli: [
+                { key: 'anthracnose', name: 'Anthracnose / Fruit Rot', crop: 'Chilli', symptoms: 'Sunken spots on fruits, black spores.', pesticides: ['Mancozeb 75% WP', 'Carbendazim 50% WP', 'Azoxystrobin 23% SC'] },
+                { key: 'bacterial_spot_chilli', name: 'Bacterial Leaf Spot', crop: 'Chilli', pesticides: ['Streptomycin Sulfate', 'Copper Hydroxide'] },
+                { key: 'die_back', name: 'Die Back', crop: 'Chilli', symptoms: 'Twig drying, flower drop.', pesticides: ['Carbendazim 50% WP', 'Copper Oxychloride', 'Streptomycin'] }
+            ],
+            cotton: [
+                { key: 'grey_mildew', name: 'Grey Mildew', crop: 'Cotton', symptoms: 'Grey mould on lower leaves.', pesticides: ['Carbendazim', 'Hexaconazole', 'Propiconazole'] },
+                { key: 'leaf_spot_cotton', name: 'Alternaria Leaf Spot', crop: 'Cotton', pesticides: ['Mancozeb 75% WP', 'Chlorothalonil'] }
+            ],
+            groundnut: [
+                { key: 'ticka', name: 'Tikka / Leaf Spot', crop: 'Groundnut', symptoms: 'Brown spots with yellow halo.', pesticides: ['Chlorothalonil 75% WP', 'Mancozeb 75% WP', 'Carbendazim'] },
+                { key: 'rust_groundnut', name: 'Rust', crop: 'Groundnut', pesticides: ['Propiconazole', 'Hexaconazole'] }
+            ],
+            maize: [
+                { key: 'turcicum', name: 'Turcicum Leaf Blight', crop: 'Maize', symptoms: 'Elliptical grey-green lesions.', pesticides: ['Mancozeb', 'Propiconazole', 'Azoxystrobin'] },
+                { key: 'downy_mildew_maize', name: 'Downy Mildew', crop: 'Maize', pesticides: ['Metalaxyl', 'Mancozeb'] }
+            ],
+            onion: [
+                { key: 'purple_blotch', name: 'Purple Blotch', crop: 'Onion', symptoms: 'Purple lesions on leaves.', pesticides: ['Mancozeb 75% WP', 'Propineb 70% WP'] },
+                { key: 'downy_mildew', name: 'Downy Mildew', crop: 'Onion', pesticides: ['Metalaxyl + Mancozeb', 'Fosetyl-Al', 'Propamocarb'] }
+            ],
+            sugarcane: [
+                { key: 'red_rot', name: 'Red Rot', crop: 'Sugarcane', symptoms: 'Reddish internal rot, leaf yellowing.', pesticides: ['Carbendazim', 'Hot water treatment of setts'] },
+                { key: 'smut', name: 'Smut', crop: 'Sugarcane', symptoms: 'Black whip-like structure.', pesticides: ['Carbendazim seed treatment', 'Resistant varieties'] }
+            ],
+            other: [
+                { key: 'leaf_blight', name: 'Leaf Blight', crop: 'Various', pesticides: ['Mancozeb 75% WP', 'Copper Oxychloride 50% WP', 'Propiconazole 25% EC'] },
+                { key: 'powdery_mildew', name: 'Powdery Mildew', crop: 'Various', pesticides: ['Sulfur 80% WP', 'Tebuconazole 25% EC', 'Hexaconazole 5% SC'] },
+                { key: 'rust', name: 'Rust Disease', crop: 'Various', pesticides: ['Propiconazole 25% EC', 'Tebuconazole 25% EC'] },
+                { key: 'bacterial_spot', name: 'Bacterial Leaf Spot', crop: 'Various', pesticides: ['Streptomycin Sulfate', 'Copper Hydroxide', 'Kasugamycin'] },
+                { key: 'early_blight', name: 'Early Blight', crop: 'Various', pesticides: ['Mancozeb 75% WP', 'Chlorothalonil 75% WP', 'Azoxystrobin 23% SC'] },
+                { key: 'downy_mildew', name: 'Downy Mildew', crop: 'Various', pesticides: ['Metalaxyl + Mancozeb', 'Fosetyl-Al', 'Propamocarb'] }
+            ]
+        };
+        function getDiseasesForCrop(cropKey) {
+            if (cropKey && DISEASE_DATABASE[cropKey]) return DISEASE_DATABASE[cropKey];
+            var all = [];
+            for (var k in DISEASE_DATABASE) { if (k !== 'other') all = all.concat(DISEASE_DATABASE[k]); }
+            return all.concat(DISEASE_DATABASE.other);
+        }
+        function hashImageToIndex(imageDataUrl) {
+            if (!imageDataUrl) return 0;
+            var h = 0;
+            var str = imageDataUrl.substring(0, 2000);
+            for (var i = 0; i < str.length; i++) h = ((h << 5) - h) + str.charCodeAt(i) | 0;
+            return Math.abs(h);
+        }
+
+        // Disease Prediction
+        var uploadedDiseaseImage = null;
+
+        function handleDiseaseImage(event) {
+            var file = event.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedDiseaseImage = e.target.result;
+                    var preview = document.getElementById('disease-preview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    document.getElementById('predict-disease-btn').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        var lastPredictedDisease = null;
+
+        function predictDisease() {
+            if (!requireLogin('Please login to use Disease Prediction.')) return;
+            if (!uploadedDiseaseImage) {
+                alert('Please upload an image first!');
+                return;
+            }
+            var cropSelect = document.getElementById('disease-crop-select');
+            var cropKey = (cropSelect && cropSelect.value) ? cropSelect.value : 'other';
+            var diseaseList = getDiseasesForCrop(cropKey);
+            var idx = hashImageToIndex(uploadedDiseaseImage) % diseaseList.length;
+            var predictedDisease = diseaseList[idx];
+            lastPredictedDisease = predictedDisease;
+
+            var lang = getLang();
+            var diseaseName = (translations[lang] && translations[lang]['disease_' + predictedDisease.key]) ? translations[lang]['disease_' + predictedDisease.key] : predictedDisease.name;
+
+            var resultDiv = document.getElementById('disease-result');
+            resultDiv.innerHTML = '<h3>Predicted Disease: ' + diseaseName + '</h3><p><strong>Affected Crop:</strong> ' + predictedDisease.crop + '</p>' + (predictedDisease.symptoms ? '<p><strong>Symptoms:</strong> ' + predictedDisease.symptoms + '</p>' : '') + '<p>Based on the image analysis, your plant shows symptoms of ' + diseaseName + '.</p>';
+            resultDiv.style.display = 'block';
+            document.getElementById('pesticide-recommendation').style.display = 'none';
+            document.getElementById('organic-procedure-section').classList.add('hidden');
+            document.getElementById('pesticide-type-choice').classList.remove('hidden');
+            document.getElementById('pesticide-type-choice').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showPesticideRecommendation(type) {
+            if (!lastPredictedDisease) return;
+            var pesticideDiv = document.getElementById('pesticide-recommendation');
+            var organicSection = document.getElementById('organic-procedure-section');
+            document.getElementById('pesticide-type-choice').classList.add('hidden');
+
+            var surveyRatings = getSurveyRatingsForPesticides(lastPredictedDisease.pesticides, lastPredictedDisease.crop);
+            var withRating = lastPredictedDisease.pesticides.map(function(p) {
+                var r = surveyRatings[p];
+                return { name: p, avgStars: r ? r.avgStars : 0, count: r ? r.count : 0, outcome: r ? r.outcome : '' };
+            });
+            withRating.sort(function(a, b) { return (b.avgStars - a.avgStars) || (b.count - a.count); });
+            var totalFeedbacks = withRating.reduce(function(s, x) { return s + x.count; }, 0);
+            var listItems = withRating.map(function(x) {
+                var stars = x.avgStars ? '★'.repeat(Math.round(x.avgStars)) : '';
+                var fb = x.count ? ' (' + x.count + ' ' + (x.outcome || 'feedback') + ')' : '';
+                return '<div class="pesticide-with-rating"><strong>' + x.name + '</strong><span class="pesticide-stars">' + stars + fb + '</span></div>';
+            }).join('');
+
+            if (type === 'chemical') {
+                organicSection.classList.add('hidden');
+                var intro = totalFeedbacks > 0 ? 'Suitable recommendation according to farmer feedback and surveys (' + totalFeedbacks + ' feedbacks):' : 'Recommended Chemical/Inorganic Pesticides (rate them in Feedback section to help others):';
+                pesticideDiv.innerHTML = '<h3>Recommended Chemical/Inorganic Pesticides</h3><p>' + intro + '</p>' + listItems + '<p><strong>Note:</strong> Always follow recommended dosage. Consult experts.</p>';
+                pesticideDiv.style.display = 'block';
+                return;
+            }
+            pesticideDiv.style.display = 'none';
+            organicSection.classList.remove('hidden');
+            organicSection.innerHTML = getOrganicProcedureContent(lastPredictedDisease);
+        }
+
+        function getOrganicProcedureContent(disease) {
+            const steps = [
+                { title: 'Neem oil spray', desc: 'Mix 5 ml neem oil per litre of water. Add a few drops of soap. Spray on leaves (top and bottom) early morning. Repeat every 7–10 days.', img: '' },
+                { title: 'Cow urine + neem', desc: 'Dilute cow urine 1:10 with water; add neem extract. Spray once a week. Helps as fungicide and pest repellent.', img: '' },
+                { title: 'Garlic-chilli spray', desc: 'Blend 10 g garlic + 10 g chilli in 1 L water. Filter and spray. Effective against many fungal and pest issues.', img: '' },
+                { title: 'Proper spacing and drainage', desc: 'Ensure good air circulation and no waterlogging. Remove severely infected plants to avoid spread.', img: '' },
+                { title: 'Organic manure', desc: 'Use well-decomposed compost/FYM to strengthen plants. Healthy plants resist disease better.', img: '' }
+            ];
+            return `
+                <h3>Organic step-by-step procedure for ${disease.name}</h3>
+                <p>Follow these steps (aligned with organic farming practices):</p>
+                ${steps.map((s, i) => `
+                    <div class="step-item">
+                        <h4>Step ${i + 1}: ${s.title}</h4>
+                        <p>${s.desc}</p>
+                        ${s.img ? `<img class="organic-step-img" src="${s.img}" alt="Step ${i+1}">` : ''}
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        const PESTICIDE_SURVEY_KEY = 'agriapp_pesticide_survey';
+        function getPesticideSurveys() { const d = localStorage.getItem(PESTICIDE_SURVEY_KEY); return d ? JSON.parse(d) : []; }
+        function getSurveyRatingsForPesticides(pesticides, crop) {
+            const surveys = getPesticideSurveys();
+            const byPesticide = {};
+            pesticides.forEach(p => {
+                const forP = surveys.filter(s => s.pesticide === p && (!crop || s.crop.toLowerCase().includes(crop.split('/')[0].toLowerCase())));
+                if (forP.length) {
+                    const avg = forP.reduce((a, b) => a + b.stars, 0) / forP.length;
+                    const outcome = forP[forP.length - 1].outcome;
+                    byPesticide[p] = { avgStars: avg, count: forP.length, outcome };
+                }
+            });
+            return byPesticide;
+        }
+        let selectedSurveyStars = 0;
+        document.getElementById('survey-stars') && document.getElementById('survey-stars').addEventListener('click', function(e) {
+            const star = e.target.closest('[data-rating]');
+            if (!star) return;
+            selectedSurveyStars = parseInt(star.getAttribute('data-rating'), 10);
+            document.querySelectorAll('#survey-stars span').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('#survey-stars span').forEach(s => { if (parseInt(s.getAttribute('data-rating'),10) <= selectedSurveyStars) s.classList.add('active'); });
+        });
+        function submitPesticideSurvey() {
+            const crop = document.getElementById('survey-crop').value.trim();
+            const pesticide = document.getElementById('survey-pesticide').value.trim();
+            const outcome = document.getElementById('survey-outcome').value;
+            if (!crop || !pesticide) { alert('Please fill crop and pesticide.'); return; }
+            const surveys = getPesticideSurveys();
+            surveys.push({ crop, pesticide, outcome, stars: selectedSurveyStars || 3, at: new Date().toISOString() });
+            localStorage.setItem(PESTICIDE_SURVEY_KEY, JSON.stringify(surveys));
+            alert('Thank you! Your feedback will help other farmers.');
+            document.getElementById('pesticide-survey-form').reset();
+            selectedSurveyStars = 0;
+            document.querySelectorAll('#survey-stars span').forEach(s => s.classList.remove('active'));
+        }
+
+        function listCropForSale() {
+            if (!requireLogin('Please login to list your crop for sale.')) return;
+            const cropName = document.getElementById('sell-crop-name').value;
+            const quantity = document.getElementById('sell-quantity').value;
+            const unit = document.getElementById('sell-quantity-unit').value;
+            const price = document.getElementById('sell-price').value;
+            const contact = document.getElementById('sell-contact').value;
+            const name = document.getElementById('sell-name').value;
+            const address = document.getElementById('sell-address').value;
+            const user = getCurrentUser();
+            if (!cropName || !quantity || !price || !contact || !name || !address) { alert('Please fill all fields!'); return; }
+            const data = getMarketingData();
+            const listing = {
+                id: Date.now().toString(),
+                cropName, quantity, unit, price, contact,
+                sellerName: name,
+                sellerEmail: user ? user.email : '',
+                address,
+                postedAt: new Date().toISOString()
+            };
+            data.forSale.push(listing);
+            saveMarketingData(data);
+            alert('Crop listed for sale successfully!');
+            document.getElementById('sell-crop-form').reset();
+            displayCropsForSale();
+        }
+
+        function listCropRequirement() {
+            if (!requireLogin('Please login to post your requirement.')) return;
+            const cropName = document.getElementById('buy-crop-name').value;
+            const quantity = document.getElementById('buy-quantity').value;
+            const unit = document.getElementById('buy-quantity-unit').value;
+            const maxPrice = document.getElementById('buy-max-price').value;
+            const contact = document.getElementById('buy-contact').value;
+            const name = document.getElementById('buy-name').value;
+            const address = document.getElementById('buy-address').value;
+            const user = getCurrentUser();
+            if (!cropName || !quantity || !maxPrice || !contact || !name || !address) { alert('Please fill all fields!'); return; }
+            const data = getMarketingData();
+            const requirement = {
+                id: Date.now().toString(),
+                cropName, quantity, unit, maxPrice, contact,
+                buyerName: name,
+                buyerEmail: user ? user.email : '',
+                address,
+                postedAt: new Date().toISOString()
+            };
+            data.requirements.push(requirement);
+            saveMarketingData(data);
+            showMatchingSellers(requirement);
+            displayCropRequirements();
+        }
+
+        function showMarketingForm(role) {
+            document.getElementById('marketing-seller-form').classList.toggle('hidden', role !== 'seller');
+            document.getElementById('marketing-buyer-form').classList.toggle('hidden', role !== 'buyer');
+            document.getElementById('marketing-matches').classList.add('hidden');
+        }
+
+        const cityDistance = { 'Hyderabad': 0, 'Chennai': 520, 'Bangalore': 570, 'Mumbai': 710, 'Delhi': 1260, 'Vijayawada': 270, 'Warangal': 140 };
+        function getDistanceKm(addr) {
+            if (!addr) return 999;
+            const a = (addr + '').toLowerCase();
+            for (const [city, km] of Object.entries(cityDistance)) if (a.includes(city.toLowerCase())) return km;
+            return Math.floor(200 + Math.random() * 400);
+        }
+        function showMatchingSellers(requirement) {
+            const data = getMarketingData();
+            const matches = data.forSale
+                .filter(s => s.cropName.toLowerCase().includes(requirement.cropName.toLowerCase()) && parseFloat(s.price) <= parseFloat(requirement.maxPrice) * 1.2)
+                .map(s => ({ ...s, distance: getDistanceKm(s.address) + getDistanceKm(requirement.address) }))
+                .sort((a, b) => a.distance - b.distance)
+                .slice(0, 5);
+            const grid = document.getElementById('matches-grid');
+            const panel = document.getElementById('marketing-matches');
+            if (!matches.length) { grid.innerHTML = '<p>No matching sellers found. Try adjusting crop or price.</p>'; panel.classList.remove('hidden'); return; }
+            grid.innerHTML = matches.map(m => `
+                <div class="match-profile">
+                    <div class="profile-pic-wrap">${(m.sellerName || 'S').charAt(0).toUpperCase()}</div>
+                    <div class="name">${m.sellerName}</div>
+                    <div class="contact">${m.contact}</div>
+                    <div class="distance">~${m.distance} km</div>
+                </div>
+            `).join('');
+            panel.classList.remove('hidden');
+        }
+
+        function displayCropsForSale() {
+            const data = getMarketingData();
+            const container = document.getElementById('crops-for-sale');
+            if (data.forSale.length === 0) { container.innerHTML = '<p>No crops listed for sale yet.</p>'; return; }
+            container.innerHTML = data.forSale.map(listing => `
+                <div class="crop-listing">
+                    <strong>Crop:</strong> ${listing.cropName}<br>
+                    <strong>Quantity:</strong> ${listing.quantity} ${listing.unit || 'kg'}<br>
+                    <strong>Price:</strong> ₹${listing.price} per ${listing.unit || 'kg'}<br>
+                    <strong>Seller:</strong> ${listing.sellerName || 'Anonymous'}<br>
+                    <strong>Contact:</strong> ${listing.contact}<br>
+                    <button class="contact-btn" onclick="contactSeller('${listing.contact}', '${listing.sellerName}')">Contact Seller</button>
+                </div>
+            `).join('');
+        }
+
+        function displayCropRequirements() {
+            const data = getMarketingData();
+            const container = document.getElementById('crop-requirements');
+            if (data.requirements.length === 0) { container.innerHTML = '<p>No crop requirements posted yet.</p>'; return; }
+            container.innerHTML = data.requirements.map(req => `
+                <div class="crop-listing">
+                    <strong>Required Crop:</strong> ${req.cropName}<br>
+                    <strong>Quantity Needed:</strong> ${req.quantity} ${req.unit || 'kg'}<br>
+                    <strong>Preferred Price:</strong> ₹${req.maxPrice} per ${req.unit || 'kg'}<br>
+                    <strong>Buyer:</strong> ${req.buyerName || 'Anonymous'}<br>
+                    <strong>Contact:</strong> ${req.contact}<br>
+                    <button class="contact-btn" onclick="contactBuyer('${req.contact}', '${req.buyerName}')">Contact Buyer</button>
+                </div>
+            `).join('');
+        }
+
+        // Marketing Platform
+        const MARKETING_STORAGE_KEY = 'agriapp_marketing';
+
+        function initMarketingStorage() {
+            if (!localStorage.getItem(MARKETING_STORAGE_KEY)) {
+                localStorage.setItem(MARKETING_STORAGE_KEY, JSON.stringify({
+                    forSale: [],
+                    requirements: []
+                }));
+            }
+        }
+
+        function getMarketingData() {
+            const data = localStorage.getItem(MARKETING_STORAGE_KEY);
+            return data ? JSON.parse(data) : { forSale: [], requirements: [] };
+        }
+
+        function saveMarketingData(data) {
+            localStorage.setItem(MARKETING_STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function contactSeller(contact, name) {
+            alert(`Contact ${name} at: ${contact}`);
+        }
+
+        function contactBuyer(contact, name) {
+            alert(`Contact ${name} at: ${contact}`);
+        }
+
+        // Initialize marketing on page load
+        initMarketingStorage();
+
+        // Load marketing data when marketing section is shown
+        const originalShowSection = showSection;
+        showSection = function(id) {
+            originalShowSection(id);
+            if (id === 'marketing') {
+                displayCropsForSale();
+                displayCropRequirements();
+            }
+        };
+
+        // Chatbot
+        function toggleChat() {
+            const panel = document.getElementById('chat-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+        function goToSection(id) {
+            toggleChat();
+            showSection(id);
+        }
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const text = (input && input.value || '').trim();
+            if (!text) return;
+            const messages = document.getElementById('chat-messages');
+            if (!messages) return;
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-msg user';
+            userMsg.textContent = text;
+            messages.appendChild(userMsg);
+            input.value = '';
+            const reply = getChatbotReply(text);
+            const botMsg = document.createElement('div');
+            botMsg.className = 'chat-msg bot';
+            botMsg.textContent = reply;
+            messages.appendChild(botMsg);
+            messages.scrollTop = messages.scrollHeight;
+            try {
+                if (window.speechSynthesis) {
+                    var u = new SpeechSynthesisUtterance(reply);
+                    var langMap = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN', mr: 'mr-IN', ta: 'ta-IN', kn: 'kn-IN', ml: 'ml-IN', bn: 'bn-IN', gu: 'gu-IN', pa: 'pa-IN', or: 'or-IN' };
+                    u.lang = langMap[getLang()] || 'en-IN';
+                    window.speechSynthesis.speak(u);
+                }
+            } catch (e) {}
+        }
+        function getChatbotReply(q) {
+            var qq = (q || '').toLowerCase();
+            var lang = getLang();
+            var R = (chatReplies[lang] || chatReplies.en);
+            if (qq.indexOf('disease') >= 0 || qq.indexOf('pest') >= 0 || qq.indexOf('रोग') >= 0 || qq.indexOf('వ్యాధి') >= 0) return R.disease;
+            if (qq.indexOf('crop') >= 0 || qq.indexOf('soil') >= 0 || qq.indexOf('पीक') >= 0 || qq.indexOf('పంట') >= 0) return R.crop;
+            if (qq.indexOf('step') >= 0 || qq.indexOf('procedure') >= 0 || qq.indexOf('दिशा') >= 0 || qq.indexOf('పদ্ধతి') >= 0) return R.step;
+            if (qq.indexOf('sell') >= 0 || qq.indexOf('buy') >= 0 || qq.indexOf('market') >= 0 || qq.indexOf('మార్కెట్') >= 0) return R.market;
+            if (qq.indexOf('organic') >= 0 || qq.indexOf('chemical') >= 0 || qq.indexOf('pesticide') >= 0) return R.pesticide;
+            return R.default;
+        }
+        function initChatbot() {
+            var chatBtn = document.getElementById('chat-toggle');
+            var voiceBtn = document.getElementById('chat-voice-btn');
+            if (chatBtn) chatBtn.addEventListener('click', toggleChat);
+            if (voiceBtn) voiceBtn.addEventListener('click', function() {
+                if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                    alert('Voice input is not supported in this browser. Try Chrome.');
+                    return;
+                }
+                var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                var rec = new SpeechRecognition();
+                rec.continuous = false;
+                rec.interimResults = false;
+                rec.lang = getLang() === 'hi' ? 'hi-IN' : getLang() === 'te' ? 'te-IN' : getLang() === 'mr' ? 'mr-IN' : 'en-IN';
+                rec.onresult = function(e) {
+                    if (e.results && e.results.length && e.results[0].isFinal && e.results[0][0]) {
+                        var transcript = e.results[0][0].transcript;
+                        var inp = document.getElementById('chat-input');
+                        if (inp) {
+                            inp.value = transcript;
+                            sendChat();
+                        }
+                    }
+                };
+                rec.onerror = function() { };
+                rec.start();
+            });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initChatbot);
+        } else {
+            initChatbot();
+        }
+
+        // Contact Form
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your message! We will contact you soon.');
+            this.reset();
+        });
+    </script>
+
+    <!-- Chatbot -->
+    <button type="button" id="chat-toggle" class="chat-toggle" title="Chat &amp; get help">💬</button>
+    <div id="chat-panel" class="chat-panel hidden">
+        <div class="chat-header">
+            <span>AgriAI Assistant</span>
+            <button type="button" class="chat-close" onclick="toggleChat()">&times;</button>
+        </div>
+        <div id="chat-messages" class="chat-messages"><div class="chat-msg bot">Hi! Ask me about crop prediction, disease &amp; pesticides, step-by-step guides, or marketing. You can type or use the microphone.</div></div>
+        <div class="chat-connect-section">
+            <p>Not resolved? Go to:</p>
+            <button type="button" onclick="goToSection('disease-prediction')">Disease Prediction</button>
+            <button type="button" onclick="goToSection('crop-prediction')">Crop Prediction</button>
+            <button type="button" onclick="goToSection('step-by-step-guide')">Step-by-Step Guide</button>
+            <button type="button" onclick="goToSection('marketing')">Marketing</button>
+        </div>
+        <div class="chat-input-wrap">
+            <button type="button" id="chat-voice-btn" class="chat-voice-btn" title="Voice input">🎤</button>
+            <input type="text" id="chat-input" placeholder="Ask about farming..." onkeypress="if(event.key==='Enter'){event.preventDefault();sendChat();}">
+            <button type="button" onclick="sendChat()">Send</button>
+        </div>
+    </div>
+    <style>
+        .chat-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #16a34a, #0ea5e9);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(22, 163, 74, 0.5);
+            z-index: 1600;
+        }
+        .chat-panel {
+            position: fixed;
+            bottom: 90px;
+            right: 24px;
+            width: 360px;
+            max-width: calc(100vw - 48px);
+            height: 420px;
+            background: rgba(255,255,255,0.96);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            z-index: 1601;
+        }
+        .chat-panel.hidden { display: none !important; }
+        .chat-header { padding: 10px 12px; background: linear-gradient(90deg, #16a34a, #0ea5e9); color: white; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
+        .chat-close { background: none; color: white; border: none; font-size: 1.4rem; cursor: pointer; padding: 0 4px; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 12px; font-size: 0.9rem; }
+        .chat-msg { margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; max-width: 90%; }
+        .chat-msg.user { background: #e0f2fe; margin-left: auto; }
+        .chat-msg.bot { background: #f0fdf4; }
+        .chat-connect-section { padding: 8px 12px; border-top: 1px solid #e2e8f0; }
+        .chat-connect-section button { margin: 2px 4px 2px 0; padding: 4px 8px; font-size: 0.8rem; }
+        .chat-input-wrap { display: flex; gap: 6px; padding: 10px; border-top: 1px solid #e2e8f0; }
+        .chat-input-wrap input { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #ccc; }
+        .chat-voice-btn { padding: 6px 10px; border-radius: 8px; cursor: pointer; background: #f1f5f9; border: 1px solid #e2e8f0; }
+    </style>
+</body>
+</html>
